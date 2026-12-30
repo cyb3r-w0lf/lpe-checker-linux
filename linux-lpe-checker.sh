@@ -206,7 +206,7 @@ fi
 
 if [[ $copyfail_vuln -eq 1 ]]; then
     # Probe: try to open AF_ALG socket and bind aead — confirms attack surface reachable
-    run_probe "CVE-2026-31431" '
+    if run_probe "CVE-2026-31431" '
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -244,8 +244,11 @@ int main(void) {
     close(fd);
     return 0;
 }
-' && exploited "Copy Fail — AF_ALG AEAD socket reachable, exploit path confirmed" \
-  || [[ $VERIFY -eq 1 ]] && info "AF_ALG socket not reachable from this user — exploit blocked"
+'; then
+        exploited "Copy Fail — AF_ALG AEAD socket reachable, exploit path confirmed"
+    else
+        [[ $VERIFY -eq 1 ]] && info "AF_ALG socket not reachable from this user — exploit blocked"
+    fi
 fi
 
 # ── CVE-2026-43284 / CVE-2026-43500 — Dirty Frag ────────────────────────────
@@ -277,7 +280,7 @@ fi
 
 if [[ $dirty_frag_vuln -eq 1 ]]; then
     # Probe: try to open AF_RXRPC socket — confirms second link reachable
-    run_probe "CVE-2026-43500" '
+    if run_probe "CVE-2026-43500" '
 #include <stdio.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -296,8 +299,11 @@ int main(void) {
     close(fd);
     return 0;
 }
-' && exploited "Dirty Frag — rxrpc socket reachable from unprivileged user" \
-  || [[ $VERIFY -eq 1 ]] && info "rxrpc socket not reachable — chain broken"
+'; then
+        exploited "Dirty Frag — rxrpc socket reachable from unprivileged user"
+    else
+        [[ $VERIFY -eq 1 ]] && info "rxrpc socket not reachable — chain broken"
+    fi
 fi
 
 # ── CVE-2026-31635 — Dirty Decrypt ──────────────────────────────────────────
@@ -331,7 +337,7 @@ fi
 
 if [[ $dirtywrap_vuln -eq 1 ]]; then
     # Probe: try to set TLS on a TCP socket — confirms kTLS reachable
-    run_probe "CVE-2026-145930" '
+    if run_probe "CVE-2026-145930" '
 #include <stdio.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -363,8 +369,11 @@ int main(void) {
     close(fd);
     return 0;
 }
-' && exploited "Dirty Wrap — kTLS ULP reachable from unprivileged user" \
-  || [[ $VERIFY -eq 1 ]] && info "kTLS not reachable from this user"
+'; then
+        exploited "Dirty Wrap — kTLS ULP reachable from unprivileged user"
+    else
+        [[ $VERIFY -eq 1 ]] && info "kTLS not reachable from this user"
+    fi
 fi
 
 # ── CVE-2026-64600 — RefluXFS ───────────────────────────────────────────────
@@ -445,7 +454,7 @@ fi
 
 if [[ $hugetlb_vuln -eq 1 ]]; then
     # Probe: check if userfaultfd syscall works from unprivileged context
-    run_probe "CVE-2026-99507" '
+    if run_probe "CVE-2026-99507" '
 #include <stdio.h>
 #include <unistd.h>
 #include <sys/syscall.h>
@@ -462,8 +471,11 @@ int main(void) {
     close((int)fd);
     return 0;
 }
-' && exploited "hugetlb userfaultfd — syscall accessible from unprivileged user" \
-  || [[ $VERIFY -eq 1 ]] && info "userfaultfd blocked for unprivileged users"
+'; then
+        exploited "hugetlb userfaultfd — syscall accessible from unprivileged user"
+    else
+        [[ $VERIFY -eq 1 ]] && info "userfaultfd blocked for unprivileged users"
+    fi
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -490,7 +502,7 @@ fi
 
 if [[ $nft_vuln -eq 1 ]]; then
     # Probe: check if unprivileged user can open nfnetlink socket (needs user namespaces)
-    run_probe "CVE-2024-1086" '
+    if run_probe "CVE-2024-1086" '
 #include <stdio.h>
 #include <unistd.h>
 #include <sched.h>
@@ -523,8 +535,11 @@ int main(void) {
     fprintf(stderr, "nfnetlink socket not reachable — exploit blocked\n");
     return 1;
 }
-' && exploited "nf_tables — nfnetlink socket reachable, CVE-2024-1086 exploit path open" \
-  || [[ $VERIFY -eq 1 ]] && info "nfnetlink not reachable — exploit path blocked"
+'; then
+        exploited "nf_tables — nfnetlink socket reachable, CVE-2024-1086 exploit path open"
+    else
+        [[ $VERIFY -eq 1 ]] && info "nfnetlink not reachable — exploit path blocked"
+    fi
 fi
 
 # ── CVE-2024-36971 — net route UAF ──────────────────────────────────────────
@@ -558,7 +573,7 @@ fi
 
 if [[ $dirtypipe_vuln -eq 1 ]]; then
     # Probe: create a read-only temp file, try to overwrite it via splice+write
-    run_probe "CVE-2022-0847" '
+    if run_probe "CVE-2022-0847" '
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
@@ -617,8 +632,11 @@ int main(void) {
     fprintf(stderr, "Dirty Pipe not exploitable on this kernel\n");
     return 1;
 }
-' && exploited "Dirty Pipe — CONFIRMED: wrote to read-only file from unprivileged user" \
-  || [[ $VERIFY -eq 1 ]] && info "Dirty Pipe not exploitable (splice behavior patched)"
+'; then
+        exploited "Dirty Pipe — CONFIRMED: wrote to read-only file from unprivileged user"
+    else
+        [[ $VERIFY -eq 1 ]] && info "Dirty Pipe not exploitable (splice behavior patched)"
+    fi
 fi
 
 # ── CVE-2021-4034 — PwnKit ──────────────────────────────────────────────────
@@ -650,7 +668,7 @@ fi
 if [[ $pwnkit_vuln -eq 1 ]] && [[ $pkexec_suid -eq 1 ]]; then
     # Probe: check if pkexec is exploitable by running with argc=0
     # This does NOT escalate — just checks if the vulnerable code path triggers
-    run_probe "CVE-2021-4034" '
+    if run_probe "CVE-2021-4034" '
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -695,8 +713,11 @@ int main(void) {
     fprintf(stderr, "pkexec rejected empty argv — patched\n");
     return 1;
 }
-' && exploited "PwnKit — pkexec accepts empty argv, full exploit viable" \
-  || [[ $VERIFY -eq 1 ]] && info "pkexec rejects empty argv — patched"
+'; then
+        exploited "PwnKit — pkexec accepts empty argv, full exploit viable"
+    else
+        [[ $VERIFY -eq 1 ]] && info "pkexec rejects empty argv — patched"
+    fi
 fi
 
 # ── CVE-2021-3156 — Baron Samedit ───────────────────────────────────────────
